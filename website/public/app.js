@@ -164,8 +164,8 @@ $('copy').onclick=async()=>{
  $('copy').textContent=done?'Copied':'Select and copy';setTimeout(()=>$('copy').textContent='Copy BibTeX',2000);
 };
 
-$('code').onclick=e=>{e.preventDefault();$('source').showModal()};
-$('close').onclick=()=>$('source').close();
+if($('code')&&$('source'))$('code').onclick=e=>{e.preventDefault();$('source').showModal()};
+if($('close')&&$('source'))$('close').onclick=()=>$('source').close();
 // Keep the original five destinations available throughout the page.
 const menu=$('menu'), mast=$('mast');
 const destinations=Array.from($('links').querySelectorAll('a'));
