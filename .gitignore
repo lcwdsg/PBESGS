@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+.env*
+third_party/
+data/
+outputs/
+*.ply
+*.pt
+*.pth
+*.npz
+*.npy
+.ruff_cache/
