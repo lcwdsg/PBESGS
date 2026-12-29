@@ -1,6 +1,6 @@
 # PBES-GS: Progressive Budgeting and Exact-K Selection for 3D Gaussian Pruning
 
-[Paper](website/public/assets/PBES-GS.pdf) · [Project website source](website/) · [Training](#prune-a-scene) · [Evaluation](#evaluation)
+[Project Page](https://lcwdsg.github.io/PBESGS/) · [Paper](website/public/assets/PBES-GS.pdf) · [Project website source](website/) · [Training](#prune-a-scene) · [Evaluation](#evaluation)
 
 PBES-GS compresses a pretrained 3D Gaussian Splatting model to a specified number of Gaussians. For an input of N Gaussians and a retention ratio r, the exported model contains K = ⌈rN⌉ Gaussians.
 
