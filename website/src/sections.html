@@ -1,0 +1,161 @@
+<div class="moviewrap"><div id="film">
+<video muted playsinline preload="auto" poster="assets/truck.jpg" aria-label="Synchronized camera path through the original and pruned models"></video>
+<div class="filmnames"><b>3DGS</b><b>PBES-GS</b></div>
+<div class="player"><button id="play" aria-label="Pause video">Ⅱ</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Video position"><button id="expand" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+</div>
+<div class="filminfo" id="filmstats"></div>
+<div class="pbes-tabs" id="movies"></div>
+<p class="lead">PBES-GS retains <strong>10% of the Gaussians</strong> in these scenes. Both models follow the same camera path.</p>
+</div><section class="band" id="abstract"><div class="text"><h2>Abstract</h2>
+<p>Large Gaussian counts increase 3D Gaussian splatting (3DGS) storage cost, and probabilistic pruning can miss the target count, so the sampled subset differs from the exported one. We explore a progressive budgeting and exact-<i>K</i> selection framework (PBES-GS) based on retention probability to improve pruned 3DGS rendering quality. A probabilistic-masking framework is derived by decomposing the mean squared retention error into squared bias and sampling variance. PBES-GS can characterize deviations of the expected active count from a fixed budget. From the conditional Bernoulli distribution, we show the Top-<i>K</i> mask is a conditional mode given exactly <i>K</i> activations. A stochastic gate supplies straight-through surrogate gradients and updates the selection scores of all Gaussians. Our measurements included public benchmarks and self-captured scenes. Experimental results show PBES-GS improves rendering quality after pruning and outperforms comparison methods.</p></div></section>
+<section id="method">
+<h2>Method overview</h2>
+<p class="intro">PBES-GS learns a single subset of <i>K</i> Gaussians for all views. It jointly optimizes the attributes and selection scores of all <i>N</i> pretrained Gaussians before pruning.</p>
+<a class="diagram" href="assets/method.svg?v=7798b5eda9" target="_blank" rel="noopener"><img src="assets/method.svg?v=7798b5eda9" alt="PBES-GS on Garden. The budget reaches its target at iteration 1,500. Exact-K selection begins at 4,501. Fine-tuning runs from 6,001 to 10,000."></a>
+<p class="figure-note"><b>Fig. 2.</b> PBES-GS on Garden. Black arrows show the forward pass. Blue and red dashed arrows show the budget gradient and the surrogate gradient, respectively.</p>
+<div class="pair"><article><h3>Progressive budgeting</h3><p>A half-cosine schedule lowers the target retention ratio <i>r</i><sub>t</sub> to <i>K</i>/<i>N</i> by iteration 1,500. The target stays fixed through iteration 6,000. An augmented Lagrangian loss guides the mean retention probability <i>q</i><sub>t</sub> toward this target.</p></article>
+<article><h3>Exact-<i>K</i> selection</h3><p>The rasterizer uses the stochastic gate <b><i>g</i></b> through iteration 4,500. At iterations 4,501–6,000, the Top-<i>K</i> mask <b><i>h</i></b> activates exactly <i>K</i> Gaussians. Given exactly <i>K</i> activations, the Top-<i>K</i> mask is a conditional mode of the joint distribution of the Bernoulli gates. The gate continues to supply surrogate gradients to all selection scores.</p></article></div>
+<p class="intro">After the update at iteration 6,000, PBES-GS recomputes the scores and exports the top <i>K</i> Gaussians. It fine-tunes this fixed subset for 4,000 iterations.</p>
+<div class="chart"><div class="bar"><h3>Garden · 10% target</h3><output id="iter"></output></div>
+<div class="legend"><span>Target</span><span>Expected</span><span>Active</span></div>
+<svg id="plot" viewBox="0 0 860 215" role="img" aria-label="Garden retention ratios over six thousand training iterations"></svg>
+<input type="range" id="steps" min="0" max="121" value="90" aria-label="Training checkpoint">
+<p id="reading"></p></div>
+<p>In the Garden diagnostic run, the active ratio fell from 29.5% at iteration 1,500 to 7.4% at iteration 4,500. The sampled mask activated 431,583 Gaussians against a target of 583,479. The expected count fell short by 151,787 Gaussians, far more than the conditional standard deviation of about 162. Across all 65 scene–budget combinations, squared bias accounted for more than 80% of the conditional mean squared retention error at iteration 4,500.</p>
+<details><summary>Why can the active set differ from the exported set?</summary><div class="pair"><img loading="lazy" src="assets/teaser.svg" alt="Illustration of budget deviation and active set mismatch"><p>Two masks can activate the same number of Gaussians but cover different parts of a scene. A sampled mask may omit a Gaussian that contributes to a visible edge. Using the same ranking rule during late training and export lets the optimizer evaluate each current selection at the target count.</p></div></details>
+</section>
+<section class="band" id="compare"><div class="wrap">
+<h2>Interactive comparisons</h2>
+<p class="intro">Drag the divider to compare the same view. Choose a scene and a target retention ratio.</p>
+<div class="toolbar"><label>Scene<select id="scene"></select></label><label>Compare with<select id="base"></select></label><div><span class="pbes-label">PBES-GS retention</span><div id="ratios" class="pbes-tabs"></div></div></div>
+<div id="wipe">
+<img id="right" alt="PBES-GS rendering"><div id="clip"><img id="left" alt="Reference rendering"></div>
+<b id="lefttag"></b><b id="righttag"></b><div class="line"><span>‹ &nbsp;›</span></div>
+<input type="range" min="0" max="100" aria-label="Image divider" value="50" id="divider">
+</div>
+<div id="scores"></div>
+<p class="note">Quality scores average all test views of the selected scene. Public and matched-count previews use a CPU rasterizer with the saved models. Self-captured comparisons at 10% use the original evaluation images. The videos are rendered offline, and FPS comes from separate benchmark runs.</p>
+</div></section>
+<section id="results"><h2>Quantitative results</h2>
+<p class="intro">We tested five retention ratios on 13 public scenes and approximately 10% retention on three self-captured scenes. After one warm-up pass, we measured median FPS over three synchronized passes. Select a column heading to sort the results.</p>
+<div class="toolbar"><label>Dataset<select id="dataset"></select></label><label>Scene<select id="which"></select></label><label>Target retention<select id="budget"></select></label><button class="outline" id="csv">↓ &nbsp; Download CSV</button></div>
+<div class="scroll"><table id="resultsTable"></table></div>
+<p class="key"><span>First</span><span>Second</span><span>Third</span> <small>Ranked within the five pruning methods using unrounded values.</small></p>
+<p class="note" id="scope"></p>
+<div class="findings"><p><b>Public benchmarks.</b> PBES-GS met all 65 budgets. It achieved the highest mean PSNR and SSIM and the lowest mean LPIPS among the five pruning methods at each target ratio. At 10% retention, it reduced mean model size by approximately 90% and rendered 2.56 times as fast as vanilla 3DGS. GHAP achieved the highest mean FPS at 10% retention. Across 13 scenes, mean PBES-GS throughput fell from 554.1 FPS at 5% retention to 330.7 FPS at 25%.</p>
+<p><b>Self-captured scenes.</b> PBES-GS led the five methods on all three quality metrics for Desk, E-bike, and Hydrant. It rendered 2.64 times as fast as vanilla 3DGS on average.</p></div>
+<details id="transfer"><summary>Matched-count comparison with MaskGaussian</summary><div class="scroll"><table id="matched"></table></div><p class="note">Both variants retain the final MaskGaussian count for each scene. At equal storage, PBES-GS improved mean PSNR on both sets and reduced mean rendering speed. SSIM and LPIPS improved in all 16 scenes. Bold values indicate the better score within this pair.</p></details>
+<details><summary>PSNR across five retention ratios</summary><a class="diagram" href="assets/retention.svg" target="_blank" rel="noopener"><img loading="lazy" src="assets/retention.svg" alt="PSNR curves across public datasets"></a></details>
+</section>
+<section class="band"><div class="wrap">
+<h2>Ablation studies</h2>
+<p class="intro">We tested four variants on 13 public scenes at 10% retention. All variants exported the same number of Gaussians per scene. The table reports the scores after fine-tuning. Each single design improved final PSNR over the no-design baseline in every scene.</p>
+<div id="abtabs" class="pbes-tabs"></div><div class="scroll"><table id="ab"></table></div>
+<div class="findings"><p><b>Progressive budgeting.</b> At iteration 4,500, progressive budgeting alone reduced the mean absolute gap between the active and target retention ratios from 21.864 to 2.834 percentage points. With exact-<i>K</i> selection enabled, adding progressive budgeting improved mean PSNR by 0.726 dB at pruning and 0.194 dB after fine-tuning.</p>
+<p><b>Exact-<i>K</i> selection.</b> Under progressive budgeting, switching from sampling to Top-<i>K</i> improved all three quality metrics at pruning in every scene. The mean PSNR gain narrowed from 0.448 dB at pruning to 0.021 dB after fine-tuning.</p></div>
+<details><summary>Schedule sensitivity</summary><p>We varied each duration separately on Garden, Truck, and DrJohnson. Mean final PSNR peaked at 1,500 iterations in both sweeps. The range across durations was at most 0.014 dB in each sweep.</p><img class="smallfig" loading="lazy" src="assets/schedule_sensitivity.svg" alt="PSNR changes for different lengths of budget decay and exact-K selection"></details>
+</div></section>
+<section id="bibtex"><div class="bar"><h2>BibTeX</h2><button class="outline" id="copy">Copy BibTeX</button></div>
+<pre id="entry">@unpublished{pbesgs,
+  title = {{PBES-GS}: Progressive Budgeting and Exact-{K} Selection for
+           {3D} Gaussian Pruning},
+  author = {Anonymous},
+  note = {Anonymous manuscript}
+}</pre>
+</section>
+<dialog id="source"><div class="bar"><h3>PBES-GS implementation</h3><button class="outline" id="close">Close</button></div><p class="note">Local source excerpts. These files depend on the PBES-GS training environment.</p><details><summary>budget.py</summary><pre>&quot;&quot;&quot;M1: progressive expected-cardinality constraint (no RNG consumption).&quot;&quot;&quot;
+import copy
+import math
+import torch
+from .config import CONTROL, M1_RAMP_STEPS
+
+def target_fraction(iteration,final_fraction,ramp_steps=M1_RAMP_STEPS):
+    if not 0&lt;final_fraction&lt;=1 or ramp_steps&lt;0 or iteration&lt;0:
+        raise ValueError(&#x27;Invalid retention schedule&#x27;)
+    if ramp_steps == 0:
+        return final_fraction
+    t=min(float(iteration)/ramp_steps,1.)
+    return final_fraction+(1.-final_fraction)*.5*(1.+math.cos(math.pi*t))
+
+class Controller:
+    def __init__(self,settings,final_fraction,smoke=False):
+        self.config=copy.deepcopy(settings);self.final_fraction=final_fraction
+        self.ramp=self.config[&#x27;ramp_steps&#x27;];self.dual=float(self.config[&#x27;dual_initial&#x27;])
+        if smoke and self.ramp &gt; 0:
+            self.ramp = 1
+        self.last_observation=None
+
+    def penalty(self,logits,iteration):
+        q=torch.softmax(logits,dim=1)[:,0].mean()
+        target=target_fraction(iteration,self.final_fraction,self.ramp);difference=q-target
+        c=self.config
+        term=c[&#x27;weight&#x27;]*(self.dual*difference+.5*c[&#x27;rho&#x27;]*difference.square())
+        return term,dict(probability=q.detach(),target=target,difference=difference.detach(),
+            dual=self.dual,term=term.detach())
+
+    def observe(self,iteration,observation):
+        c=self.config
+        if iteration%c[&#x27;dual_interval&#x27;]==0:
+            difference=float(observation[&#x27;difference&#x27;].item())
+            self.dual=max(-c[&#x27;dual_clip&#x27;],min(c[&#x27;dual_clip&#x27;],self.dual+c[&#x27;dual_rate&#x27;]*difference))
+        if iteration==1 or iteration%50==0:
+            self.last_observation=dict(target_keep_fraction=observation[&#x27;target&#x27;],
+                budget_preupdate_probability=float(observation[&#x27;probability&#x27;].item()),
+                budget_preupdate_error=float(observation[&#x27;difference&#x27;].item()),budget_dual_used=observation[&#x27;dual&#x27;],
+                budget_dual_next=self.dual,budget_loss=float(observation[&#x27;term&#x27;].item()))
+        return self.last_observation
+
+    def state(self,actual):
+        return dict(config=self.config,final_target_fraction=self.final_fraction,final_mean_probability=actual,
+            error=actual-self.final_fraction,within_two_percentage_points=abs(actual-self.final_fraction)&lt;=self.config[&#x27;tolerance&#x27;],
+            dual=self.dual,hard_count_guaranteed_by=&#x27;unchanged deterministic exact-K export, not this soft constraint&#x27;)
+</pre></details><details><summary>selection.py</summary><pre>&quot;&quot;&quot;M2: late exact-cardinality forward and matching source-order export.
+
+The native masked-rasterizer/Gumbel derivative is a biased straight-through
+proxy, not the derivative of discrete TopK. Unselected nodes retain gradients.
+&quot;&quot;&quot;
+import numpy as np
+import torch
+from .config import SAMPLER
+
+def select_ids(logits,k):
+    logits=np.asarray(logits)
+    if not isinstance(k,(int,np.integer)) or logits.ndim!=2 or logits.shape[1]!=2 or not 1&lt;=k&lt;=len(logits) or not np.isfinite(logits).all():
+        raise ValueError(&#x27;Invalid finite logits or budget&#x27;)
+    margin=logits[:,0].astype(np.float64)-logits[:,1].astype(np.float64)
+    ranked=np.lexsort((np.arange(len(margin)), -margin))[:k]
+    return np.sort(ranked)
+
+
+class _ForwardOnly(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx,hard,surrogate):
+        return hard
+
+    @staticmethod
+    def backward(ctx,gradient):
+        return None,gradient
+
+def hard_mask(logits,k):
+    &quot;&quot;&quot;Exact binary TopK, including deterministic threshold-tie completion.&quot;&quot;&quot;
+    if logits.ndim!=2 or logits.shape[1]!=2 or not isinstance(k,int) or not 1&lt;=k&lt;=len(logits):
+        raise ValueError(&#x27;Invalid logits/budget&#x27;)
+    with torch.no_grad():
+        # Match the persisted CPU exporter even for close FP32 input logits.
+        margin=logits[:,0].to(torch.float64)-logits[:,1].to(torch.float64)
+        if not torch.isfinite(margin).all():raise ValueError(&#x27;Nonfinite logits&#x27;)
+        threshold=torch.topk(margin,k,sorted=False).values.min()
+        above=margin&gt;threshold;ties=margin==threshold
+        remaining=k-above.sum()
+        first_ties=ties &amp; (torch.cumsum(ties.to(torch.int32),dim=0)&lt;=remaining)
+        return (above | first_ties).to(logits.dtype).reshape(-1,1)
+
+def make_mask(logits,k,native_gate):
+    if native_gate.shape!=(len(logits),1):raise ValueError(&#x27;Native gate shape differs&#x27;)
+    return _ForwardOnly.apply(hard_mask(logits,k),native_gate)
+
+def active(settings,iteration,smoke=False):
+    if not settings:return False
+    return (2 if smoke else settings[&#x27;start_iteration&#x27;])&lt;=iteration&lt;=(2 if smoke else settings[&#x27;last_iteration&#x27;])
+
+</pre></details></dialog>

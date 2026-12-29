@@ -1,0 +1,24 @@
+---
+title: 'PBES-GS: Progressive Budgeting and Exact-K Selection for 3D Gaussian Pruning'
+description: 'Explore scene-level pruning with a fixed Gaussian budget.'
+favicon: 'assets/mark.svg'
+theme: light
+---
+import Header from "./components/Header.astro";
+import Wide from "./components/Wide.astro";
+import Demo from "./components/Demo.astro";
+
+<Header
+  title={frontmatter.title}
+  authors={[{name: "Anonymous ICME Submission"}]}
+  links={[
+    { name: "Paper", url: "assets/PBES-GS.pdf?v=062a5f08f4", icon: "ri:file-pdf-2-line" },
+    { name: "Code", url: "#source", icon: "ri:code-s-slash-line" },
+    { name: "Demo", url: "#compare", icon: "ri:drag-move-2-line" },
+    { name: "Results", url: "#results", icon: "ri:bar-chart-2-line" },
+    { name: "BibTeX", url: "#bibtex", icon: "ri:double-quotes-l" }
+  ]}
+>
+  <img slot="background" src="assets/garden-method10.webp" alt="" />
+</Header>
+<Wide><Demo /></Wide>

@@ -1,0 +1,87 @@
+:root{--font-noto-sans:"Noto Sans Variable",sans-serif;scroll-behavior:smooth}
+body{max-width:none!important}
+header h1{letter-spacing:-.04em;text-wrap:balance}
+header .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b14193d,#0810186b)}
+header .cover img{object-position:center 50%!important}
+header a{transition:transform .15s}
+header a:hover{transform:translateY(-2px)}
+.lab .moviewrap{max-width:1050px;margin:auto;padding:0 24px 48px;text-align:center}
+.lab h2,.lab .intro{text-align:left}
+.lab h2{letter-spacing:-.04em;font-weight:600}
+.lab h3{font-weight:600}
+.lab .intro{max-width:none;text-wrap:wrap}
+.lab .band{background:#f6f6f7}
+.lab .text{font-size:18px;line-height:1.8}
+.lab .toolbar,.lab #abtabs{justify-content:flex-start}
+.lab .pair h3,.lab .lead strong{color:#285db0}
+.lab .toolbar select{padding-right:34px}
+.lab #film{border-radius:6px}
+.lab .pbes-tabs button{border-radius:7px}
+.lab .label,.lab label{font-weight:500}
+.lab .scroll table{font-size:15px}
+.lab .bar h2{margin:0}
+.lab .filmnames b:last-child,.lab #righttag{background:#18458ee8!important}
+@media(max-width:760px){header h1{font-size:clamp(28px,6vw,40px)!important}header .relative{gap:21px}header.full-bleed{padding-top:55px;padding-bottom:55px;margin-bottom:25px}header a{font-size:14px!important;padding:6px 12px!important}.lab .moviewrap{padding:0 12px 28px}.lab .text{font-size:16px}}
+@font-face{font-family:"Noto Sans Variable";font-weight:100 900;src:url(noto-sans-latin-wght-normal.woff2)}
+header h1{line-height:1.14!important}
+@media(max-width:550px){header .text-xl{font-size:16px}}
+
+/* Keep the Astro cover and original reading width. */
+:root{--mast:60px;--pbes-accent:#24549a;scroll-padding-top:var(--mast)}
+#mast{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 1px 0 #1d303e13}
+#mast nav,#mast .brand,#mast .links,#menu{display:flex;align-items:center}
+#mast nav{height:var(--mast);justify-content:space-between;max-width:1050px;margin:auto;padding:0 24px}
+#mast .brand{font-size:19px;letter-spacing:-.6px;font-weight:700;gap:7px;color:#202a34}
+#mast .links{gap:30px;font-size:15px;color:#536171}
+#mast .links a{position:relative;line-height:var(--mast)}
+#mast .links a:hover,#mast [aria-current]{color:var(--pbes-accent)}
+#mast [aria-current]:after{position:absolute;content:"";bottom:0;left:0;right:0;height:2px;background:currentColor}
+#mast #menu{display:none}
+
+header.full-bleed{margin-top:0}
+header.full-bleed h1{margin-block:0}
+@media(min-width:761px){
+ header.full-bleed{padding-block:4.5rem;margin-bottom:2.5rem}
+ header.full-bleed>.relative{gap:2rem}
+ .lab section{padding-block:3.25rem}
+ .lab .toolbar{gap:16px}
+ .lab .toolbar label{flex:1}
+ .lab .toolbar select{width:100%}
+ .lab .toolbar #csv{min-height:40px}
+}
+.lab .moviewrap{padding-bottom:40px}
+.lab .filminfo{margin:14px auto 18px}
+.lab .pair h3,.lab .lead strong{color:#27272a}
+.lab .intro{line-height:1.7;margin-bottom:20px}
+.lab .note{line-height:1.65}
+.lab .bar h2{margin-bottom:0}
+.lab .scroll{overscroll-behavior-inline:contain}
+.lab #wipe{border-radius:6px}
+@media(max-width:760px){
+ :root{--mast:56px}
+ #mast nav{padding:0 16px}
+ #mast #menu{display:flex;font:500 15px var(--font-noto-sans);gap:9px}
+ #mast .links{display:none;position:absolute;top:100%;background:white;left:0;right:0;padding:0 18px 14px;box-shadow:0 12px 12px #0001}
+ #mast.opened .links{display:grid;gap:0}
+ #mast .links a{line-height:45px;border-top:1px solid #eee}
+ #mast [aria-current]:after{display:none}
+
+ .lab .moviewrap{padding:0 0 28px}
+ .lab section:not(.band){padding-inline:0}
+ .lab .band{margin-inline:-16px}
+ .lab .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .lab .toolbar label{min-width:0}
+ .lab .toolbar select{width:100%;font-size:13px;padding:8px 22px 8px 6px}
+ .lab #compare .toolbar>div{grid-column:1/-1}
+ .lab #ratios{justify-content:flex-start}
+ .lab #csv{font-size:13px;padding:8px 4px}
+ .lab #abtabs button{font-size:12px;padding:7px 10px}
+ .lab .scroll td,.lab .scroll th{font-size:13px;padding:10px 8px}
+ .lab #scores b{font-size:15px}
+ .lab .pbes-tabs button{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+.lab .figure-note{font-size:14px;color:#52525b;line-height:1.6;margin:14px auto 0}
+.lab .findings{margin:22px 0}
+.lab .findings p+p{margin-top:12px}
+.lab .findings b,.lab .figure-note b{font-weight:600}
